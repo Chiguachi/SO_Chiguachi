@@ -1,0 +1,11 @@
+
+[Unit]
+Description=Temporizador de copias de seguridad
+
+[Timer]
+OnCalendar=*-*-* 02:00:00
+Persistent=true
+Unit=respaldo.service
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,1 @@
+beto ALL=(root) /usr/bin/systemctl restart ssh

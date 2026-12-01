@@ -1,0 +1,1 @@
+%finanzas ALL=(root) /usr/bin/journalctl -u ssh --no-pager

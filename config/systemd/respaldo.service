@@ -1,0 +1,10 @@
+[Unit]
+Description=Servicio de copias de seguridad del servidor
+After=local-fs.target
+
+[Service]
+Type=oneshot
+User=root
+ExecStart=/usr/local/sbin/respaldo.sh
+StandardOutput=append:/var/log/respaldo.log
+StandardError=append:/var/log/respaldo.log

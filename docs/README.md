@@ -199,52 +199,80 @@ Se comprobaron la sintaxis de SSH, el estado del servicio `estado`, su nivel de 
 
 ## 6. Hardening y resultados de Lynis
 
-Se documentarán los resultados del análisis de seguridad realizado con Lynis antes y después de aplicar las medidas de Hardening.
+Se realizaron cambios de seguridad en el servidor para reducir riesgos y limitar los privilegios y recursos disponibles para los servicios.
 
-- **Índice inicial de Lynis:** pendiente de completar.
-- **Índice final de Lynis:** pendiente de completar.
+### Resultados de Lynis
 
-### Cambio 1: Pendiente de completar
+- **Índice inicial registrado:** 58.
+- **Índice final:** 61.
+- **Pruebas realizadas en la auditoría final:** 263.
+- **Advertencias finales:** 2.
 
-- **Qué se cambió:**
-- **Por qué se realizó el cambio:**
-- **Cómo se comprobó:**
+El índice final aumentó 3 puntos respecto al resultado inicial registrado. Esta comparación es orientativa, ya que no se conservó el informe completo de la auditoría inicial.
 
-### Cambio 2: Pendiente de completar
+### Cambio 1: Endurecimiento del acceso SSH
 
-- **Qué se cambió:**
-- **Por qué se realizó el cambio:**
-- **Cómo se comprobó:**
+- **Qué se cambió:** Se creó el archivo `99-hardening.conf` con límites para los intentos de autenticación, conexiones inactivas y desactivación del reenvío X11.
+- **Por qué se realizó:** Para reducir intentos de acceso no autorizado y limitar funciones de SSH que no eran necesarias.
+- **Cómo se comprobó:** Se ejecutó `sudo sshd -t` para validar la configuración y se reinició el servicio SSH.
 
-### Cambio 3: Pendiente de completar
+### Cambio 2: Restricciones del servicio estado
 
-- **Qué se cambió:**
-- **Por qué se realizó el cambio:**
-- **Cómo se comprobó:**
+- **Qué se cambió:** Se configuró el servicio `estado` con límites de memoria de 128 MiB y un máximo de 32 tareas, además de restricciones de ejecución.
+- **Por qué se realizó:** Para limitar el consumo de recursos y reducir el impacto de posibles fallos o comportamientos inesperados del servicio.
+- **Cómo se comprobó:** Se consultaron `MemoryMax` y `TasksMax` mediante `systemctl show` y se ejecutó `systemd-analyze security estado --no-pager`, que registró una exposición de 4.1.
 
-**Archivos de evidencia:**
+### Cambio 3: Protección del almacenamiento de respaldos
 
-- `docs/lynis-linea-base.txt`
-- `docs/lynis-final.txt`
+- **Qué se cambió:** Se configuró el montaje de `/srv/respaldos` con las opciones `nosuid`, `nodev` y `noexec`.
+- **Por qué se realizó:** Para impedir la ejecución de archivos desde ese volumen, evitar el uso de archivos especiales de dispositivo y desactivar el efecto de permisos SUID.
+- **Cómo se comprobó:** Se consultaron las opciones del montaje mediante `findmnt -no OPTIONS /srv/respaldos`.
+
+### Evidencias y resultados
+
+El informe final de Lynis se encuentra en:
+
+- `evidencias/seguridad/lynis-final.txt`
+- `evidencias/seguridad/lynis-final-report.dat`
 
 ---
 
 ## 7. Evidencias del proyecto
 
-En esta sección se incorporarán las capturas de pantalla de los procedimientos realizados y los resultados obtenidos durante la configuración y verificación del servidor.
+Durante el desarrollo del proyecto se recopilaron capturas de pantalla que permiten comprobar los procedimientos realizados y el funcionamiento de los diferentes componentes del servidor Ubuntu Server.
 
-Las evidencias estarán organizadas en las siguientes carpetas:
+Las evidencias se organizaron en carpetas según el área de configuración correspondiente, facilitando su consulta y verificación.
 
-- `evidencias/usuarios/`
-- `evidencias/servicios/`
-- `evidencias/almacenamiento/`
-- `evidencias/docker/`
-- `evidencias/seguridad/`
+La estructura de evidencias es la siguiente:
+
+- **`evidencias/usuarios/`**: contiene las capturas relacionadas con la creación de usuarios, asignación de privilegios, permisos y configuración de ACL del directorio `/srv/proyecto`.
+
+- **`evidencias/servicios/`**: contiene las evidencias de la configuración y comprobación de los servicios del servidor, incluyendo el acceso mediante SSH.
+
+- **`evidencias/almacenamiento/`**: contiene las capturas de la configuración de volúmenes LVM, grupos de volúmenes, puntos de montaje, opciones de seguridad y ejecución de respaldos y restauraciones.
+
+- **`evidencias/docker/`**: contiene las evidencias de la creación, ejecución y comprobación del contenedor Docker, incluyendo sus restricciones de recursos y disponibilidad del servicio.
+
+- **`evidencias/seguridad/`**: contiene los resultados de las auditorías realizadas con Lynis, las herramientas de seguridad instaladas, la configuración de SSH, el análisis de archivos SUID y las verificaciones finales del sistema.
+
+Estas evidencias complementan la documentación técnica y permiten demostrar que las configuraciones y pruebas descritas fueron realizadas en el servidor.
 
 ---
 
 ## 8. Conclusiones
 
-En esta sección se describirán los conocimientos adquiridos durante el desarrollo del proyecto, las dificultades encontradas y las soluciones implementadas.
+El desarrollo de este proyecto permitió aplicar los conocimientos adquiridos en la asignatura de Sistemas Operativos mediante la instalación, configuración, administración y aseguramiento de un servidor Ubuntu Server virtualizado en VirtualBox.
 
-También se presentarán los resultados obtenidos en la instalación, configuración, administración y aseguramiento del servidor Ubuntu Server.
+Durante el proceso se trabajó con la administración de usuarios y grupos, la asignación de permisos, la configuración de privilegios mediante sudo y el uso de ACL para controlar el acceso a los recursos del sistema.
+
+También se configuraron servicios administrados por systemd, estableciendo mecanismos de recuperación ante fallos y límites de consumo de memoria y procesos. Esto permitió comprender la importancia de controlar los recursos y garantizar la disponibilidad de los servicios.
+
+En el apartado de almacenamiento se implementaron volúmenes lógicos mediante LVM, puntos de montaje con opciones de seguridad y mecanismos automatizados de respaldo. Además, se realizó una prueba de eliminación y restauración de archivos para comprobar la recuperación de la información y la conservación de sus permisos ACL.
+
+Por otra parte, se utilizó Docker para ejecutar un servicio aislado, aplicando restricciones de memoria y ejecución con un usuario sin privilegios administrativos. Esto permitió comprender la utilidad de la virtualización basada en contenedores para desplegar servicios de manera controlada.
+
+Finalmente, se realizaron medidas de endurecimiento del sistema mediante la configuración de SSH, la revisión de permisos especiales SUID y auditorías de seguridad con Lynis. El índice de endurecimiento registrado pasó de 58 en la evaluación inicial a 61 en la evaluación final.
+
+Una de las principales dificultades fue comprender y relacionar las diferentes herramientas de administración del sistema operativo. Sin embargo, mediante la ejecución de comandos, la revisión de configuraciones y las pruebas de funcionamiento fue posible solucionar los inconvenientes y completar las actividades propuestas.
+
+En conclusión, el proyecto permitió fortalecer los conocimientos prácticos sobre administración de servidores Linux, seguridad informática, almacenamiento, automatización, servicios y contenedores, comprendiendo la importancia de documentar y verificar cada configuración para facilitar la reproducción y el mantenimiento de un entorno de producción.
