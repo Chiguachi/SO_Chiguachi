@@ -81,16 +81,42 @@ Se documentará la configuración de los volúmenes lógicos, los puntos de mont
 
 También se documentará una prueba de eliminación y restauración de archivos, verificando que se conserven los permisos correspondientes.
 
+## Evidencias de Alamacenamiento
+**Monatajes de volumenes  de respaldo:**
+![Montaje de respaldos](evidencias/almacenamiento/Almacenamiento-LVM-respaldos.png)
+conte
+**Contenido de los discos:**
+![Contenido de discos](evidencias/almacenamiento/Almacenamiento-LVM-respaldos.png)
+
+## Administracion de almacenamientos y respaldos
+Se realizo la configuracion y verificacion de los volumenes logicos mediante LVM, utilizando los grupos de volumenes y volumenes logicos los cuales etsan destiandos al almcenamiento
+se comprobaron los siguientes aspectos:
+- Volumenes LV: Es la identificacion de los volumenes logicos y grupos de volumenes mediante lvs y vgs
+- Montaje de respaldos: verificacion de montaje de /srv/respaldos mediante findmnt
+- Opciones de seguridad: Comprobacion de las opciones NOSUDI, nodev y noexec
+- Temporizador de respaldos: Consulta el estado de respaldo.timer
+- Contenido de discos: revision de los archivos alamcenados en /srv/respaldos/ /srv/copias/
+
+**Evidencias de configuracion y verifiacion de respaldos:**
+![configuracion de lVM y respaldos](evidencias/almacenamiento/volumenes-grupos-montaje-opciones%20de%20seguridad.png)
+![verificacion de respaldo](evidencias/almacenamiento/Tareas%20automatizadas%20con%20cron%20y%20comparacion%20y%20verificacion%20de%20copias.png)
+
 ### 3.5. Instalación y configuración de Docker
 
-Se documentará la instalación y configuración de Docker, junto con la creación del contenedor `estado-c` y sus restricciones de seguridad y recursos.
+Se verifico la instalacion de Docker en el servidor de ubuntu y tambien se verifico el funcionamiento de su servcio, tambien se comprobo la disponibilidad de imagenes y el estado de los contenedores registrados 
+**1. Verificacaion de la version instalada:**
+Comandos ejecutados:
 
-**Comandos de comprobación:**
+`docker version`
 
-    sudo docker ps -a
-    sudo docker exec estado-c id
-    sudo docker stats --no-stream estado-c
-    curl -s http://127.0.0.1:8081/ | head -3
+**2.Comprobamos el servicio de Docker:**
+`sudo systemctl is-active docker`
+
+**3.Consultamos los contenedores:**
+`sudo docker ps -a`
+
+**4.Consultamos la imagen Disponible:**
+`sudo docker images`
 
 ### 3.6. Medidas de seguridad (Hardening)
 
@@ -112,23 +138,64 @@ Se comprobarán los siguientes componentes:
 
 ---
 
-## 5. Binarios SUID encontrados
+## 5. Seguridad y endurecimiento del servidor
 
-En esta sección se registrarán los archivos con el permiso SUID encontrados durante la revisión del servidor.
+### 5.1. Auditoría de seguridad con Lynis
 
-Se explicará la función de cada archivo y la razón por la que cuenta con este permiso.
+Se instaló Lynis y se ejecutó una auditoría del sistema para identificar aspectos de seguridad que requieren atención.
 
-| Binario | Ubicación | Función o justificación |
-|---|---|---|
-| Pendiente de completar | Pendiente | Pendiente de analizar |
+**Comando utilizado:**
+`sudo lynis audit system --quick`
 
-**Comando utilizado para la búsqueda:**
+La auditoría registró un índice de endurecimiento de 58 y 263 pruebas realizadas.
 
-    sudo find / -xdev -perm -4000 -type f
+![Auditoría de seguridad Lynis](evidencias/seguridad/01-Auditoria-lynis.png)
 
-Se identificarán y analizarán especialmente los binarios encontrados fuera de `/usr/bin` y `/usr/lib`.
+### 5.2. Herramientas de seguridad instaladas
 
----
+Se instalaron herramientas adicionales para apoyar las tareas de auditoría y seguridad del sistema-->
+
+**Comandos utilizados:**
+`sudo apt install -y lynis`
+`sudo apt install -y libpam-tmpdir apt-show-versions`
+
+
+![Herramientas de seguridad instaladas](evidencias/seguridad/02-herramientas-seguridad.png)
+
+### 5.3. Endurecimiento del servicio SSH
+
+Se creó una configuración adicional para reforzar el acceso SSH, limitando los intentos de autenticación y desactivando el reenvío X11.
+
+**Archivo configurado:**
+
+`/etc/ssh/sshd_config.d/99-hardening.conf`
+
+![Configuración de seguridad SSH](evidencias/seguridad/03-configuracion-ssh.png)
+
+
+### 5.4. Análisis de archivos SUID
+
+Se realizó una revisión de los archivos que tienen activado el permiso especial SUID (*Set User ID*).
+
+Este permiso permite que un ejecutable se ejecute utilizando los privilegios de su propietario, en lugar de los privilegios del usuario que lo ejecuta. Por esta razón, es importante identificar y revisar estos archivos para reducir posibles riesgos de seguridad.
+
+Durante la revisión se identificaron 16 archivos:
+- 11 ubicados en `/usr/bin`.
+- 5 ubicados en `/usr/lib`.
+
+También se identificó el archivo `Xorg.wrap`, con permisos `6755`.
+
+**Evidencia del análisis:**
+
+![Análisis de archivos SUID](evidencias/seguridad/04-Analisis-suid.png)
+
+
+### 5.5. Verificación final
+
+Se comprobaron la sintaxis de SSH, el estado del servicio `estado`, su nivel de exposición y la programación del temporizador de respaldos.
+
+![Verificaciones finales](evidencias/seguridad/05-verificacion-Final.png)
+
 
 ## 6. Hardening y resultados de Lynis
 
